@@ -56,6 +56,10 @@ _Avoid_: Widget, module
 A Home Section showing, in random order, photos that Admins upload specifically for it.
 _Avoid_: Random pictures, lookbook
 
+**Brand Statement**:
+A short phrase in the PARADOX voice. The home page shows a different one each day, changing at midnight in Colombia.
+_Avoid_: Slogan, quote, tagline
+
 ### Stock
 
 **Stock**:

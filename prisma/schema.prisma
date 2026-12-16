@@ -1,0 +1,14 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model BrandStatement {
+  id       Int    @id @default(autoincrement())
+  text     String @db.VarChar(200)
+  position Int    @unique
+}

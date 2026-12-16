@@ -1,3 +1,9 @@
+## Code
+
+How to run, test and organize the code is in `README.md`. Business rules go in store operations (`src/store`), written test-first.
+
+This Next.js version may differ from what you know. Before using one of its APIs, read the relevant guide in `node_modules/next/dist/docs/`.
+
 ## Agent skills
 
 ### Issue tracker

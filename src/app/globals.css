@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #faf8f3;
+  --color-ink: #0a0a0a;
+  --color-charcoal: #36363a;
+
+  /* The accent color of the whole site. Change it here and nowhere else.
+     Use it only as a background behind `ink`: as text on `paper` it is unreadable. */
+  --color-accent: #e6ff2a;
+}
+
+@theme inline {
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, sans-serif;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-ink);
+}
