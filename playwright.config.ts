@@ -10,7 +10,7 @@ export default defineConfig({
   // Most Customers arrive on a phone.
   projects: [{ name: "phone", use: { ...devices["Pixel 7"] } }],
   webServer: {
-    command: "npx prisma migrate deploy && npx prisma db seed && npx next dev -p 3100",
+    command: "pnpm db:deploy && pnpm db:seed && pnpm dev -p 3100",
     url,
     env: { DATABASE_URL: browserTestDatabaseUrl },
     timeout: 120_000,

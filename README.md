@@ -8,12 +8,12 @@ The online store of PARADOX. *Parece chiste. Pero no lo es.*
 
 ## Run it locally
 
-You need Node.js 22.12 or newer (24 recommended) and Docker running.
+You need Node.js 22.13 or newer (24 recommended), [pnpm](https://pnpm.io/installation) and Docker running.
 
 1. Install the dependencies:
 
    ```sh
-   npm install
+   pnpm install
    ```
 
 2. Create a file named `.env` in the project root with the address of the local database:
@@ -27,15 +27,15 @@ You need Node.js 22.12 or newer (24 recommended) and Docker running.
 3. Start MySQL, create the tables and load sample data:
 
    ```sh
-   npm run db:up
-   npm run db:deploy
-   npm run db:seed
+   pnpm db:up
+   pnpm db:deploy
+   pnpm db:seed
    ```
 
 4. Start the store and open <http://localhost:3000>:
 
    ```sh
-   npm run dev
+   pnpm dev
    ```
 
 ## Settings
@@ -46,15 +46,15 @@ You need Node.js 22.12 or newer (24 recommended) and Docker running.
 
 ## Tests
 
-Both need MySQL running (`npm run db:up`). They use their own databases, so your local data is safe.
+Both need MySQL running (`pnpm db:up`). They use their own databases, so your local data is safe.
 
 | Command | What it checks |
 |---|---|
-| `npm test` | Business rules, through the store operations, on a real MySQL |
-| `npm run test:browser` | That everything is connected, in a real browser |
-| `npm run typecheck` | Types |
+| `pnpm test` | Business rules, through the store operations, on a real MySQL |
+| `pnpm test:browser` | That everything is connected, in a real browser |
+| `pnpm typecheck` | Types |
 
-Before the first browser test, run `npx playwright install chromium`. Stop `npm run dev` before running browser tests, because they start their own copy of the store.
+Before the first browser test, run `pnpm exec playwright install chromium`. Stop `pnpm dev` before running browser tests, because they start their own copy of the store.
 
 ## How the code is organized
 
@@ -68,7 +68,7 @@ To add a business rule, write a failing test in `tests/store`, then the operatio
 
 ## Change the database
 
-Edit `prisma/schema.prisma`, then run `npm run db:migrate` and commit the migration it creates.
+Edit `prisma/schema.prisma`, then run `pnpm db:migrate` and commit the migration it creates.
 
 ## Change the accent color
 

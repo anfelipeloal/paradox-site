@@ -1,0 +1,7 @@
+# Packages may not run scripts when they are installed unless they are allowed here.
+allowBuilds:
+  # Downloads the engine that applies database migrations.
+  "@prisma/engines": true
+  # These work without their install scripts.
+  esbuild: false
+  prisma: false
