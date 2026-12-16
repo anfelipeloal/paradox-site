@@ -1,0 +1,2 @@
+# The same line endings on every machine, including inside the Linux container.
+* text=auto eol=lf

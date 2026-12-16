@@ -1,6 +1,6 @@
 import "server-only";
 import { createStore, type Store } from "@/store";
-import { createDatabase } from "./database";
+import { connectDatabase } from "./database";
 
 // Next.js reloads modules during development; keeping the store here avoids opening a new
 // set of database connections on every reload.
@@ -11,11 +11,8 @@ export function getStore(): Store {
 }
 
 function connectStore(): Store {
-  const databaseUrl = process.env.DATABASE_URL;
-  if (!databaseUrl) throw new Error("DATABASE_URL is not set. See the README.");
-
   return createStore({
-    db: createDatabase(databaseUrl),
+    db: connectDatabase(),
     clock: { now: () => new Date() },
     // Failing loudly is deliberate: a silent stand-in could lose a real email or photo.
     email: { send: notConnected("Email (issue #5)") },

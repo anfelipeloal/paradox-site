@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { createDatabase } from "@/server/database";
+import { connectDatabase } from "@/server/database";
 
 const brandStatements = [
   "No es solo ropa. Son ideas que se llevan puestas.",
@@ -7,10 +7,7 @@ const brandStatements = [
   "La realidad tiene un sentido del humor extraño.",
 ];
 
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) throw new Error("DATABASE_URL is not set. See the README.");
-
-const db = createDatabase(databaseUrl);
+const db = connectDatabase();
 try {
   for (const [position, text] of brandStatements.entries()) {
     await db.brandStatement.upsert({

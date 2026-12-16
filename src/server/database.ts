@@ -3,6 +3,14 @@ import { PrismaClient } from "@/generated/prisma/client";
 
 export type Database = PrismaClient;
 
+/** Connects to the database named in the settings. */
+export function connectDatabase(): Database {
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) throw new Error("DATABASE_URL is not set. See the README.");
+
+  return createDatabase(databaseUrl);
+}
+
 export function createDatabase(databaseUrl: string): Database {
   const url = new URL(databaseUrl);
 
