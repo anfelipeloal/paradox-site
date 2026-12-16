@@ -43,6 +43,7 @@ You need Node.js 22.13 or newer (24 recommended), [pnpm](https://pnpm.io/install
 | Name | What it is |
 |---|---|
 | `DATABASE_URL` | Address of the MySQL database, starting with `mysql://` |
+| `SCHEDULED_TASKS_SECRET` | Secret that the Hostinger scheduled task sends. Only needed in production |
 
 ## Tests
 
@@ -69,6 +70,12 @@ To add a business rule, write a failing test in `tests/store`, then the operatio
 ## Change the database
 
 Edit `prisma/schema.prisma`, then run `pnpm db:migrate` and commit the migration it creates.
+
+`pnpm build` applies pending migrations at the end, so pushing to `main` also updates the production database. While a deploy finishes, the previous version of the store runs on the new tables. Because of that, a migration must never break the version before it: to rename or remove a column, first deploy code that no longer uses it, and remove it in a later deploy.
+
+## Deploy
+
+See [docs/deployment.md](docs/deployment.md).
 
 ## Change the accent color
 

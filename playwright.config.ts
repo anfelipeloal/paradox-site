@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { browserTestDatabaseUrl } from "./tests/databases";
+import { browserTestDatabaseUrl, scheduledTasksTestSecret } from "./tests/settings";
 
 const url = "http://localhost:3100";
 
@@ -12,7 +12,10 @@ export default defineConfig({
   webServer: {
     command: "pnpm db:deploy && pnpm db:seed && pnpm dev -p 3100",
     url,
-    env: { DATABASE_URL: browserTestDatabaseUrl },
+    env: {
+      DATABASE_URL: browserTestDatabaseUrl,
+      SCHEDULED_TASKS_SECRET: scheduledTasksTestSecret,
+    },
     timeout: 120_000,
   },
 });

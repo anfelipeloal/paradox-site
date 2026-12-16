@@ -1,7 +1,7 @@
 import { createDatabase } from "@/server/database";
 import { createStore } from "@/store";
 import type { Email } from "@/store/ports";
-import { storeTestDatabaseUrl } from "../../databases";
+import { storeTestDatabaseUrl } from "../../settings";
 
 /** The real store on a real MySQL. Only the clock, email and image storage are replaced. */
 export function createTestStore() {

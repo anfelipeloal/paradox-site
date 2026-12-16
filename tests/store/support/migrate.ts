@@ -1,5 +1,5 @@
 import { execSync } from "node:child_process";
-import { storeTestDatabaseUrl } from "../../databases";
+import { storeTestDatabaseUrl } from "../../settings";
 
 export default function migrateTestDatabase() {
   execSync("pnpm db:deploy", {

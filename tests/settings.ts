@@ -4,3 +4,6 @@ const server = "mysql://paradox:paradox@127.0.0.1:3316";
 
 export const storeTestDatabaseUrl = `${server}/paradox_test`;
 export const browserTestDatabaseUrl = `${server}/paradox_browser_test`;
+
+/** Only valid for the copy of the store that the browser tests start. */
+export const scheduledTasksTestSecret = "only-for-tests";
