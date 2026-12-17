@@ -5,7 +5,7 @@ import { visibleToCustomers } from "./catalog";
 /** At this many units or fewer, Customers see "Últimas unidades". */
 const LOW_STOCK = 3;
 
-export type Availability = "available" | "low" | "sold-out";
+export type StockLevel = "in-stock" | "low" | "sold-out";
 
 export interface ProductAddress {
   garmentType: string;
@@ -84,12 +84,12 @@ interface VariantWithStock {
 function colorsOf(variants: VariantWithStock[]) {
   const colors = new Map<
     string,
-    { name: string; hex: string; sizes: { name: string; availability: Availability }[] }
+    { name: string; hex: string; sizes: { name: string; stockLevel: StockLevel }[] }
   >();
 
   for (const { color, size, stock } of variants) {
     const entry = colors.get(color.name) ?? { name: color.name, hex: color.hex, sizes: [] };
-    entry.sizes.push({ name: size.name, availability: availabilityOf(stock) });
+    entry.sizes.push({ name: size.name, stockLevel: stockLevelOf(stock) });
     colors.set(color.name, entry);
   }
 
@@ -97,7 +97,7 @@ function colorsOf(variants: VariantWithStock[]) {
 }
 
 // Customers learn this and never the number of units, which would reveal how much PARADOX sells.
-function availabilityOf(stock: number): Availability {
+function stockLevelOf(stock: number): StockLevel {
   if (stock <= 0) return "sold-out";
-  return stock <= LOW_STOCK ? "low" : "available";
+  return stock <= LOW_STOCK ? "low" : "in-stock";
 }

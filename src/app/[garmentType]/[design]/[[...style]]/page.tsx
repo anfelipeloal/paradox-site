@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { cache } from "react";
 import { formatPrice } from "@/app/format";
 import { getStore } from "@/server/store";
+import { InfoSection } from "./info-section";
 import { VariantPicker } from "./variant-picker";
 
 interface Props {
@@ -13,7 +14,7 @@ interface Props {
 }
 
 // The metadata and the page need the same Product; `cache` reads it once per visit.
-const findProduct = cache((garmentType: string, design: string, style?: string) =>
+const findProductOnce = cache((garmentType: string, design: string, style?: string) =>
   getStore().findProduct({ garmentType, design, style }),
 );
 
@@ -22,7 +23,7 @@ async function loadProduct({ params }: Props) {
   const { garmentType, design, style = [] } = await params;
   if (style.length > 1) notFound();
 
-  return (await findProduct(garmentType, design, style[0])) ?? notFound();
+  return (await findProductOnce(garmentType, design, style[0])) ?? notFound();
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -48,6 +49,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function ProductPage(props: Props) {
   const { design, concept, garmentType, style, styles, alsoAvailableAs } = await loadProduct(props);
+  const shipping = getStore().getShippingTerms();
 
   return (
     <div className="grid gap-10 lg:grid-cols-[3fr_2fr] lg:gap-16">
@@ -103,52 +105,43 @@ export default async function ProductPage(props: Props) {
         {/* The key starts a new choice when the Style changes, because its sizes are different. */}
         <VariantPicker key={style.path} colors={style.colors} />
 
-        <section aria-labelledby="details-title" className="border-ink mt-10 border-t pt-6">
-          <h2 id="details-title" className="font-mono text-sm font-bold">
-            Detalles
-          </h2>
-          <ul className="mt-3 list-inside list-disc">
-            {style.details.map((detail) => (
-              <li key={detail}>{detail}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="care-title" className="mt-6">
-          <h2 id="care-title" className="font-mono text-sm font-bold">
-            Cuidados
-          </h2>
-          <p className="mt-3">
-            Lávala al revés, con agua fría y colores similares. Sécala a la sombra y no planches
-            sobre el estampado.
-          </p>
-        </section>
-
-        <section aria-labelledby="shipping-title" className="mt-6">
-          <h2 id="shipping-title" className="font-mono text-sm font-bold">
-            Envíos
-          </h2>
-          <p className="mt-3">
-            A toda Colombia en 3 a 5 días hábiles. Gratis en compras desde $300.000.
-          </p>
-        </section>
-
-        {alsoAvailableAs.length > 0 && (
-          <section aria-labelledby="also-title" className="mt-6">
-            <h2 id="also-title" className="font-mono text-sm font-bold">
-              {design} también viene en
-            </h2>
-            <ul className="mt-3">
-              {alsoAvailableAs.map((other) => (
-                <li key={other.path}>
-                  <Link href={other.path} className="inline-block py-2 underline">
-                    {other.garmentType}
-                  </Link>
-                </li>
+        <div className="border-ink mt-10 border-t">
+          <InfoSection title="Detalles">
+            <ul className="list-inside list-disc">
+              {style.details.map((detail) => (
+                <li key={detail}>{detail}</li>
               ))}
             </ul>
-          </section>
-        )}
+          </InfoSection>
+
+          <InfoSection title="Cuidados">
+            <p>
+              Lávala al revés, con agua fría y colores similares. Sécala a la sombra y no planches
+              sobre el estampado.
+            </p>
+          </InfoSection>
+
+          <InfoSection title="Envíos">
+            <p>
+              A toda Colombia en {shipping.businessDays.min} a {shipping.businessDays.max} días
+              hábiles. Gratis en compras desde {formatPrice(shipping.freeFrom)}.
+            </p>
+          </InfoSection>
+
+          {alsoAvailableAs.length > 0 && (
+            <InfoSection title={`${design} también viene en`}>
+              <ul>
+                {alsoAvailableAs.map((other) => (
+                  <li key={other.path}>
+                    <Link href={other.path} className="inline-block py-2 underline">
+                      {other.garmentType}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </InfoSection>
+          )}
+        </div>
       </div>
     </div>
   );

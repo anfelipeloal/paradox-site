@@ -22,8 +22,9 @@ test("a Customer goes from the catalog to the Variant they want", async ({ page 
   await expect(page.getByText("$124.900", { exact: true })).toBeVisible();
 
   await expect(page.getByRole("radio", { name: "XL (agotada)" })).toBeDisabled();
+  await expect(page.getByText("Últimas unidades en talla M")).toBeVisible();
   await page.getByRole("radio", { name: "M", exact: true }).check();
-  await expect(page.getByText("Últimas unidades")).toBeVisible();
+  await expect(page.getByText("Gratis en compras desde $300.000")).toBeVisible();
 
   await page.getByRole("link", { name: "Hombre Regular" }).click();
   await expect(page).toHaveURL(/\/camisetas\/arcade\/hombre-regular$/);

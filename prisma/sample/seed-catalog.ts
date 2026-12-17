@@ -1,9 +1,17 @@
+import type { Prisma } from "@/generated/prisma/client";
 import type { Database } from "@/server/database";
 import { styleName } from "@/store/addresses";
 import { colors, designs, detailsOf, garmentType, priceOf, sizes } from "./catalog";
 
-/** Does nothing if there is any Product, so it can never overwrite the real catalog. */
+/**
+ * Does nothing if there is any Product, so it can never overwrite the real catalog.
+ * It loads everything or nothing, so a failure does not leave leftovers behind.
+ */
 export async function seedCatalog(db: Database) {
+  await db.$transaction(createSampleCatalog, { timeout: 60_000 });
+}
+
+async function createSampleCatalog(db: Prisma.TransactionClient) {
   if ((await db.product.count()) > 0) return;
 
   await db.size.createMany({ data: sizes.map((name, position) => ({ name, position })) });
