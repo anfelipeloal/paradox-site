@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { connectDatabase } from "@/server/database";
+import { seedCatalog } from "./sample/seed-catalog";
 
 const brandStatements = [
   "No es solo ropa. Son ideas que se llevan puestas.",
@@ -16,6 +17,7 @@ try {
       update: { text },
     });
   }
+  await seedCatalog(db);
 } finally {
   await db.$disconnect();
 }

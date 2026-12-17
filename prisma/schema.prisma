@@ -12,3 +12,103 @@ model BrandStatement {
   text     String @db.VarChar(200)
   position Int    @unique
 }
+
+model Design {
+  id       Int       @id @default(autoincrement())
+  slug     String    @unique @db.VarChar(80)
+  name     String    @db.VarChar(80)
+  concept  String    @db.Text
+  products Product[]
+}
+
+model GarmentType {
+  id       Int       @id @default(autoincrement())
+  /// Plural, as used in public addresses: "camisetas".
+  slug     String    @unique @db.VarChar(80)
+  /// Singular, as shown to Customers: "Camiseta".
+  name     String    @db.VarChar(80)
+  products Product[]
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model Product {
+  id            Int           @id @default(autoincrement())
+  status        ProductStatus @default(DRAFT)
+  position      Int           @default(0)
+  design        Design        @relation(fields: [designId], references: [id])
+  designId      Int
+  garmentType   GarmentType   @relation(fields: [garmentTypeId], references: [id])
+  garmentTypeId Int
+  styles        Style[]
+
+  @@unique([designId, garmentTypeId])
+}
+
+enum Audience {
+  MEN
+  WOMEN
+}
+
+enum Fit {
+  REGULAR
+  OVERSIZE
+}
+
+model Style {
+  id        Int       @id @default(autoincrement())
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  productId Int
+  audience  Audience
+  fit       Fit
+  /// Whole Colombian pesos.
+  price     Int
+  /// Fabric and printing details, one per line.
+  details   String    @db.Text
+  /// The first Style is the one shown when none is chosen.
+  position  Int       @default(0)
+  photos    Photo[]
+  variants  Variant[]
+
+  @@unique([productId, audience, fit])
+}
+
+model Photo {
+  id       Int    @id @default(autoincrement())
+  style    Style  @relation(fields: [styleId], references: [id], onDelete: Cascade)
+  styleId  Int
+  url      String @db.VarChar(500)
+  alt      String @db.VarChar(200)
+  position Int    @default(0)
+}
+
+model Color {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique @db.VarChar(40)
+  hex      String    @db.Char(7)
+  variants Variant[]
+}
+
+model Size {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique @db.VarChar(10)
+  /// From smallest to largest.
+  position Int       @unique
+  variants Variant[]
+}
+
+model Variant {
+  id      Int   @id @default(autoincrement())
+  style   Style @relation(fields: [styleId], references: [id], onDelete: Cascade)
+  styleId Int
+  color   Color @relation(fields: [colorId], references: [id])
+  colorId Int
+  size    Size  @relation(fields: [sizeId], references: [id])
+  sizeId  Int
+  stock   Int   @default(0)
+
+  @@unique([styleId, colorId, sizeId])
+}

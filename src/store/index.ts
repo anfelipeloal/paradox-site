@@ -1,6 +1,8 @@
 import type { Database } from "@/server/database";
 import { getBrandStatementOfTheDay } from "./brand-statement";
+import { listCatalog } from "./catalog";
 import type { Clock, EmailSender, ImageStorage } from "./ports";
+import { findProduct, type ProductAddress } from "./product-page";
 
 export interface StoreDependencies {
   db: Database;
@@ -16,6 +18,8 @@ export interface StoreDependencies {
 export function createStore(deps: StoreDependencies) {
   return {
     getBrandStatementOfTheDay: () => getBrandStatementOfTheDay(deps),
+    listCatalog: () => listCatalog(deps),
+    findProduct: (address: ProductAddress) => findProduct(deps, address),
   };
 }
 

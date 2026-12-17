@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { getStore } from "@/server/store";
 
@@ -6,13 +7,19 @@ export default async function HomePage() {
   const statement = await getStore().getBrandStatementOfTheDay();
 
   return (
-    <main className="flex min-h-svh flex-col justify-between gap-16 p-6 sm:p-12">
-      <p className="font-mono text-sm font-bold tracking-widest">PARADOX</p>
-
-      <h1 className="font-mono text-4xl leading-tight font-bold text-balance sm:text-6xl lg:text-8xl">
-        Parece chiste.{" "}
-        <span className="bg-accent box-decoration-clone px-2">Pero no lo es.</span>
-      </h1>
+    <div className="flex flex-1 flex-col justify-between gap-16">
+      <div className="my-auto">
+        <h1 className="font-mono text-4xl leading-tight font-bold text-balance sm:text-6xl lg:text-8xl">
+          Parece chiste.{" "}
+          <span className="bg-accent box-decoration-clone px-2">Pero no lo es.</span>
+        </h1>
+        <Link
+          href="/tienda"
+          className="bg-ink text-paper hover:bg-accent hover:text-ink mt-10 inline-block px-6 py-4 font-mono text-sm font-bold"
+        >
+          Ver la tienda
+        </Link>
+      </div>
 
       {statement && (
         <section aria-labelledby="statement-title" className="max-w-prose">
@@ -22,6 +29,6 @@ export default async function HomePage() {
           <p className="mt-2 text-lg">{statement}</p>
         </section>
       )}
-    </main>
+    </div>
   );
 }
