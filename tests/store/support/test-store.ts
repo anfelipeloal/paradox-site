@@ -2,6 +2,7 @@ import { createDatabase } from "@/server/database";
 import { createStore } from "@/store";
 import type { Email } from "@/store/ports";
 import { storeTestDatabaseUrl } from "../../settings";
+import { givenProducts, type GivenProduct } from "./given-products";
 
 /** The real store on a real MySQL. Only the clock, email and image storage are replaced. */
 export function createTestStore() {
@@ -35,6 +36,7 @@ export function createTestStore() {
         data: texts.map((text, position) => ({ text, position })),
       });
     },
+    givenProducts: (...products: GivenProduct[]) => givenProducts(db, products),
     close: () => db.$disconnect(),
   };
 }
