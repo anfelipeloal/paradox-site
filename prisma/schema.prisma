@@ -7,6 +7,15 @@ datasource db {
   provider = "mysql"
 }
 
+/// Seeders already applied, like Prisma's table of migrations. A seeder runs again when its file changes.
+model Seeder {
+  /// The seeder's file name, such as "001-brand-statements.ts".
+  name      String   @id @db.VarChar(191)
+  /// SHA-256 of the file's contents when it was applied.
+  checksum  String   @db.Char(64)
+  appliedAt DateTime
+}
+
 model BrandStatement {
   id       Int    @id @default(autoincrement())
   text     String @db.VarChar(200)
