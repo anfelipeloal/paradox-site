@@ -5,8 +5,9 @@ Every push to `main` is built and published by Hostinger. The build does this, i
 1. Generates the database client.
 2. Builds the store.
 3. Applies pending database migrations.
+4. Runs the seeders that are new or changed (see "Seeders" in the README).
 
-Migrations go last so that code that does not build never changes the database.
+Migrations and seeders go last so that code that does not build never changes the database. A seeder that fails changes nothing and fails the build, and it runs again on the next deploy.
 
 The build uses webpack instead of Turbopack, the Next.js default. Turbopack processes CSS in a separate process over a local network connection, which the Hostinger build environment refuses (`connect ECONNREFUSED 127.0.0.1`). The `turbopackPluginRuntimeStrategy: "workerThreads"` setting that the error suggests does not help on Node.js 24.13.1 or newer, where Next.js ignores it. `pnpm dev` still uses Turbopack.
 

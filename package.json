@@ -10,7 +10,7 @@
   "scripts": {
     "postinstall": "prisma generate",
     "dev": "next dev",
-    "build": "prisma generate && next build --webpack && prisma migrate deploy",
+    "build": "prisma generate && next build --webpack && prisma migrate deploy && prisma db seed",
     "start": "next start",
     "typecheck": "prisma generate && next typegen && tsc --noEmit",
     "db:up": "docker compose up -d --wait",

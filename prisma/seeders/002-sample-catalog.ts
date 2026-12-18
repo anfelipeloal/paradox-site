@@ -1,11 +1,17 @@
 import type { Audience, Fit } from "@/generated/prisma/client";
+import { styleName } from "@/store/addresses";
+import type { Seeder } from "../run-seeders";
 
 // Sample data based on the real Designs. The concepts are drafts and the Stock is invented.
-// The real catalog arrives with the WooCommerce migration (issue #29).
+// The real catalog arrives with the WooCommerce migration (issue #29). Delete this seeder before launch.
+//
+// Rules: Designs, Products, Styles and Variants are upserted. A Style or Variant taken out of this
+// list is deleted from its Product. A Design taken out of the list stays in the database.
+// Photos are replaced every time. Running it again overwrites edits made in the admin.
 
-export const garmentType = { slug: "camisetas", name: "Camiseta" };
-export const sizes = ["S", "M", "L", "XL"];
-export const colors = {
+const garmentType = { slug: "camisetas", name: "Camiseta" };
+const sizes = ["S", "M", "L", "XL"];
+const colors = {
   Café: "#5f4b42",
   Capri: "#e3cfc0",
   Gris: "#6d757b",
@@ -33,7 +39,7 @@ const menOversize = { audience: "MEN", fit: "OVERSIZE" } as const;
 const menRegular = { audience: "MEN", fit: "REGULAR" } as const;
 const womenRegular = { audience: "WOMEN", fit: "REGULAR" } as const;
 
-export const designs: SampleDesign[] = [
+const designs: SampleDesign[] = [
   {
     slug: "limon",
     name: "Limón",
@@ -102,15 +108,96 @@ export const designs: SampleDesign[] = [
   },
 ];
 
-export function priceOf({ audience, fit }: SampleStyle): number {
+function priceOf({ audience, fit }: SampleStyle): number {
   if (audience === "WOMEN") return 89_900;
   return fit === "OVERSIZE" ? 124_900 : 114_900;
 }
 
-export function detailsOf({ audience }: SampleStyle): string {
+function detailsOf({ audience }: SampleStyle): string {
   return [
     "100% algodón peruano",
     "Serigrafía con bordes en alta densidad",
     `Tela de ${audience === "WOMEN" ? 210 : 260} g`,
   ].join("\n");
 }
+
+const photoViews = ["frente", "detalle del estampado", "espalda"];
+
+const seed: Seeder = async (db) => {
+  const sizeIds = new Map<string, number>();
+  for (const [position, name] of sizes.entries()) {
+    const { id } = await db.size.upsert({
+      where: { name },
+      create: { name, position },
+      update: { position },
+    });
+    sizeIds.set(name, id);
+  }
+
+  const colorIds = new Map<string, number>();
+  for (const [name, hex] of Object.entries(colors)) {
+    const { id } = await db.color.upsert({ where: { name }, create: { name, hex }, update: { hex } });
+    colorIds.set(name, id);
+  }
+
+  const { id: garmentTypeId } = await db.garmentType.upsert({
+    where: { slug: garmentType.slug },
+    create: garmentType,
+    update: { name: garmentType.name },
+  });
+
+  for (const [position, { slug, name, concept, styles }] of designs.entries()) {
+    const { id: designId } = await db.design.upsert({
+      where: { slug },
+      create: { slug, name, concept },
+      update: { name, concept },
+    });
+    const { id: productId } = await db.product.upsert({
+      where: { designId_garmentTypeId: { designId, garmentTypeId } },
+      create: { designId, garmentTypeId, position, status: "PUBLISHED" },
+      update: { position, status: "PUBLISHED" },
+    });
+
+    await db.style.deleteMany({
+      where: {
+        productId,
+        NOT: { OR: styles.map(({ audience, fit }) => ({ audience, fit })) },
+      },
+    });
+
+    for (const [stylePosition, style] of styles.entries()) {
+      const { audience, fit } = style;
+      const values = { price: priceOf(style), details: detailsOf(style), position: stylePosition };
+      const { id: styleId } = await db.style.upsert({
+        where: { productId_audience_fit: { productId, audience, fit } },
+        create: { productId, audience, fit, ...values },
+        update: values,
+      });
+
+      await db.photo.deleteMany({ where: { styleId } });
+      await db.photo.createMany({
+        data: style.photos.map((file, photoPosition) => ({
+          styleId,
+          url: `/sample/${file}.jpg`,
+          alt: `Camiseta ${name}, ${styleName(style)}: ${photoViews[photoPosition]}`,
+          position: photoPosition,
+        })),
+      });
+
+      const colorId = colorIds.get(style.color)!;
+      const variantIds: number[] = [];
+      for (const [size, stock] of Object.entries(style.stock)) {
+        const sizeId = sizeIds.get(size)!;
+        const { id } = await db.variant.upsert({
+          where: { styleId_colorId_sizeId: { styleId, colorId, sizeId } },
+          create: { styleId, colorId, sizeId, stock },
+          update: { stock },
+        });
+        variantIds.push(id);
+      }
+      await db.variant.deleteMany({ where: { styleId, id: { notIn: variantIds } } });
+    }
+  }
+};
+
+export default seed;
