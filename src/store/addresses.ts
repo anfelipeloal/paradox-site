@@ -11,28 +11,55 @@ const fits = {
   OVERSIZE: { slug: "oversize", name: "Oversize" },
 } satisfies Record<Fit, unknown>;
 
-interface StyleKey {
-  audience: Audience;
-  fit: Fit;
-}
+/** Fits are always listed in this order, whatever order their Styles have. */
+const fitOrder = Object.keys(fits) as Fit[];
 
-interface ProductKey {
+interface DesignKey {
   garmentType: { slug: string };
   design: { slug: string };
 }
 
-export function styleName({ audience, fit }: StyleKey): string {
-  return `${audiences[audience].name} ${fits[fit].name}`;
+interface ProductKey extends DesignKey {
+  audience: Audience;
 }
 
-export function styleSlug({ audience, fit }: StyleKey): string {
-  return `${audiences[audience].slug}-${fits[fit].slug}`;
+export function audienceFromSlug(slug: string): Audience | undefined {
+  return (Object.keys(audiences) as Audience[]).find((audience) => audiences[audience].slug === slug);
 }
 
-export function productPath({ garmentType, design }: ProductKey): string {
+export function audienceName(audience: Audience): string {
+  return audiences[audience].name;
+}
+
+export function fitName(fit: Fit): string {
+  return fits[fit].name;
+}
+
+export function fitSlug(fit: Fit): string {
+  return fits[fit].slug;
+}
+
+/** "Regular / Oversize" */
+export function fitList(styles: { fit: Fit }[]): string {
+  return fitOrder
+    .filter((fit) => styles.some((style) => style.fit === fit))
+    .map(fitName)
+    .join(" / ");
+}
+
+/** "Dino · Mujer" */
+export function productName(product: { design: { name: string }; audience: Audience }): string {
+  return `${product.design.name} · ${audienceName(product.audience)}`;
+}
+
+export function designPath({ garmentType, design }: DesignKey): string {
   return `/${garmentType.slug}/${design.slug}`;
 }
 
-export function stylePath(product: ProductKey, style: StyleKey): string {
-  return `${productPath(product)}/${styleSlug(style)}`;
+export function productPath(product: ProductKey): string {
+  return `${designPath(product)}/${audiences[product.audience].slug}`;
+}
+
+export function stylePath(product: ProductKey, style: { fit: Fit }): string {
+  return `${productPath(product)}/${fitSlug(style.fit)}`;
 }

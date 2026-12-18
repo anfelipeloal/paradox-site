@@ -1,7 +1,6 @@
 import type { Database } from "@/server/database";
 
 export interface GivenStyle {
-  audience: "MEN" | "WOMEN";
   fit: "REGULAR" | "OVERSIZE";
   price: number;
   details?: string;
@@ -12,6 +11,8 @@ export interface GivenStyle {
 
 export interface GivenProduct {
   design: string;
+  /** Men's unless given. */
+  audience?: "MEN" | "WOMEN";
   concept?: string;
   garmentType?: "camisetas" | "pantalonetas";
   status?: "PUBLISHED" | "DRAFT";
@@ -37,6 +38,7 @@ export async function givenProducts(db: Database, products: GivenProduct[]) {
     await db.product.create({
       data: {
         position,
+        audience: given.audience ?? "MEN",
         status: given.status ?? "PUBLISHED",
         design: {
           connectOrCreate: {
@@ -49,7 +51,6 @@ export async function givenProducts(db: Database, products: GivenProduct[]) {
         },
         styles: {
           create: given.styles.map((style, stylePosition) => ({
-            audience: style.audience,
             fit: style.fit,
             price: style.price,
             details: style.details ?? "",

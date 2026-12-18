@@ -1,5 +1,14 @@
 import type { StoreDependencies } from ".";
-import { productPath, styleName, stylePath, styleSlug } from "./addresses";
+import {
+  audienceFromSlug,
+  audienceName,
+  designPath,
+  fitName,
+  fitSlug,
+  productName,
+  productPath,
+  stylePath,
+} from "./addresses";
 import { visibleToCustomers } from "./catalog";
 
 /** At this many units or fewer, Customers see "Últimas unidades". */
@@ -10,17 +19,23 @@ export type StockLevel = "in-stock" | "low" | "sold-out";
 export interface ProductAddress {
   garmentType: string;
   design: string;
-  /** Without it, the Product opens on its first Style. */
-  style?: string;
+  /** "hombre" or "mujer". */
+  audience: string;
+  /** "regular" or "oversize". Without it, the Product opens on its first Style. */
+  fit?: string;
 }
 
 export async function findProduct(
   { db }: Pick<StoreDependencies, "db">,
   address: ProductAddress,
 ) {
+  const audience = audienceFromSlug(address.audience);
+  if (!audience) return null;
+
   const product = await db.product.findFirst({
     where: {
       ...visibleToCustomers,
+      audience,
       design: { slug: address.design },
       garmentType: { slug: address.garmentType },
     },
@@ -45,17 +60,25 @@ export async function findProduct(
   });
   if (!product) return null;
 
-  const selected = address.style
-    ? product.styles.find((style) => styleSlug(style) === address.style)
+  const selected = address.fit
+    ? product.styles.find((style) => fitSlug(style.fit) === address.fit)
     : product.styles[0];
   if (!selected) return null;
 
+  const siblings = product.design.products.filter((other) => other.id !== product.id);
+  const otherGarmentTypes = new Map(
+    siblings
+      .filter((other) => other.garmentTypeId !== product.garmentTypeId)
+      .map((other) => [other.garmentTypeId, other]),
+  );
+
   return {
+    name: productName(product),
     design: product.design.name,
     concept: product.design.concept,
     garmentType: product.garmentType.name,
     style: {
-      name: styleName(selected),
+      name: fitName(selected.fit),
       path: stylePath(product, selected),
       price: selected.price,
       details: selected.details.split("\n").filter(Boolean),
@@ -63,13 +86,17 @@ export async function findProduct(
       colors: colorsOf(selected.variants),
     },
     styles: product.styles.map((style) => ({
-      name: styleName(style),
+      name: fitName(style.fit),
       path: stylePath(product, style),
       isSelected: style === selected,
     })),
-    alsoAvailableAs: product.design.products
-      .filter((other) => other.id !== product.id)
-      .map((other) => ({ garmentType: other.garmentType.name, path: productPath(other) })),
+    otherAudiences: siblings
+      .filter((other) => other.garmentTypeId === product.garmentTypeId)
+      .map((other) => ({ name: audienceName(other.audience), path: productPath(other) })),
+    alsoAvailableAs: [...otherGarmentTypes.values()].map((other) => ({
+      garmentType: other.garmentType.name,
+      path: designPath(other),
+    })),
   };
 }
 
