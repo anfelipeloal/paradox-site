@@ -47,6 +47,7 @@ enum ProductStatus {
 model Product {
   id            Int           @id @default(autoincrement())
   status        ProductStatus @default(DRAFT)
+  audience      Audience
   position      Int           @default(0)
   design        Design        @relation(fields: [designId], references: [id])
   designId      Int
@@ -54,7 +55,7 @@ model Product {
   garmentTypeId Int
   styles        Style[]
 
-  @@unique([designId, garmentTypeId])
+  @@unique([designId, garmentTypeId, audience])
 }
 
 enum Audience {
@@ -71,7 +72,6 @@ model Style {
   id        Int       @id @default(autoincrement())
   product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
   productId Int
-  audience  Audience
   fit       Fit
   /// Whole Colombian pesos.
   price     Int
@@ -82,7 +82,7 @@ model Style {
   photos    Photo[]
   variants  Variant[]
 
-  @@unique([productId, audience, fit])
+  @@unique([productId, fit])
 }
 
 model Photo {

@@ -4,16 +4,16 @@ import { createTestStore } from "./support/test-store";
 const { store, givenProducts, close } = createTestStore();
 afterAll(close);
 
-const arcade = { garmentType: "camisetas", design: "arcade" };
+const arcadeForMen = { garmentType: "camisetas", design: "arcade", audience: "hombre" };
+const regular = [{ fit: "REGULAR", price: 114900 }] as const;
 
 test("a Style opens with its own name, price, photos and details", async () => {
   await givenProducts({
     design: "Arcade",
     concept: "Una moneda más.",
     styles: [
-      { audience: "MEN", fit: "REGULAR", price: 114900, photos: ["regular.jpg"] },
+      { fit: "REGULAR", price: 114900, photos: ["regular.jpg"] },
       {
-        audience: "MEN",
         fit: "OVERSIZE",
         price: 124900,
         photos: ["frente.jpg", "espalda.jpg"],
@@ -22,63 +22,59 @@ test("a Style opens with its own name, price, photos and details", async () => {
     ],
   });
 
-  const page = await store.findProduct({ ...arcade, style: "hombre-oversize" });
+  const page = await store.findProduct({ ...arcadeForMen, fit: "oversize" });
 
   expect(page).toMatchObject({
+    name: "Arcade · Hombre",
     design: "Arcade",
     concept: "Una moneda más.",
     garmentType: "Camiseta",
     style: {
-      name: "Hombre Oversize",
-      path: "/camisetas/arcade/hombre-oversize",
+      name: "Oversize",
+      path: "/camisetas/arcade/hombre/oversize",
       price: 124900,
       photos: [{ url: "frente.jpg" }, { url: "espalda.jpg" }],
       details: ["100% algodón peruano", "260 g"],
     },
     styles: [
-      { name: "Hombre Regular", path: "/camisetas/arcade/hombre-regular", isSelected: false },
-      { name: "Hombre Oversize", path: "/camisetas/arcade/hombre-oversize", isSelected: true },
+      { name: "Regular", path: "/camisetas/arcade/hombre/regular", isSelected: false },
+      { name: "Oversize", path: "/camisetas/arcade/hombre/oversize", isSelected: true },
     ],
   });
 });
 
-test("without a Style, the Product opens on its first one", async () => {
+test("without a Fit, the Product opens on its first Style", async () => {
   await givenProducts({
     design: "Arcade",
     styles: [
-      { audience: "WOMEN", fit: "REGULAR", price: 89900 },
-      { audience: "MEN", fit: "OVERSIZE", price: 124900 },
+      { fit: "OVERSIZE", price: 124900 },
+      { fit: "REGULAR", price: 114900 },
     ],
   });
 
-  expect((await store.findProduct(arcade))?.style.name).toBe("Mujer Regular");
+  expect((await store.findProduct(arcadeForMen))?.style.name).toBe("Oversize");
 });
 
 test("Drafts and addresses that do not exist cannot be opened", async () => {
   await givenProducts(
-    { design: "Arcade", styles: [{ audience: "MEN", fit: "REGULAR", price: 114900 }] },
-    { design: "Secreto", status: "DRAFT", styles: [{ audience: "MEN", fit: "REGULAR", price: 1 }] },
+    { design: "Arcade", styles: [...regular] },
+    { design: "Arcade", audience: "WOMEN", status: "DRAFT", styles: [...regular] },
   );
 
-  expect(await store.findProduct({ ...arcade, style: "mujer-regular" })).toBeNull();
-  expect(await store.findProduct({ ...arcade, garmentType: "pantalonetas" })).toBeNull();
-  expect(await store.findProduct({ ...arcade, design: "secreto" })).toBeNull();
+  expect(await store.findProduct({ ...arcadeForMen, fit: "oversize" })).toBeNull();
+  expect(await store.findProduct({ ...arcadeForMen, audience: "mujer" })).toBeNull();
+  expect(await store.findProduct({ ...arcadeForMen, audience: "ninos" })).toBeNull();
+  expect(await store.findProduct({ ...arcadeForMen, garmentType: "pantalonetas" })).toBeNull();
+  expect(await store.findProduct({ ...arcadeForMen, design: "secreto" })).toBeNull();
 });
 
 test("sizes go from small to large and say if they are sold out or running low, never how many are left", async () => {
   await givenProducts({
     design: "Arcade",
-    styles: [
-      {
-        audience: "MEN",
-        fit: "REGULAR",
-        price: 114900,
-        stock: { Marfil: { S: 0, M: 3, L: 4, XL: 57 } },
-      },
-    ],
+    styles: [{ fit: "REGULAR", price: 114900, stock: { Marfil: { S: 0, M: 3, L: 4, XL: 57 } } }],
   });
 
-  const page = await store.findProduct(arcade);
+  const page = await store.findProduct(arcadeForMen);
 
   expect(page?.style.colors).toEqual([
     {
@@ -95,17 +91,31 @@ test("sizes go from small to large and say if they are sold out or running low, 
   expect(JSON.stringify(page)).not.toContain("57");
 });
 
-test("a Design links to its other Published Garment Types", async () => {
-  const styles = [{ audience: "MEN", fit: "REGULAR", price: 114900 }] as const;
+test("a Product links to the same Design for the other audience, when it is Published", async () => {
   await givenProducts(
-    { design: "Arcade", styles: [...styles] },
-    { design: "Arcade", garmentType: "pantalonetas", styles: [...styles] },
-    { design: "Dino", styles: [...styles] },
-    { design: "Dino", garmentType: "pantalonetas", status: "DRAFT", styles: [...styles] },
+    { design: "Dino", styles: [...regular] },
+    { design: "Dino", audience: "WOMEN", styles: [...regular] },
+    { design: "Arcade", styles: [...regular] },
+    { design: "Arcade", audience: "WOMEN", status: "DRAFT", styles: [...regular] },
   );
 
-  expect((await store.findProduct(arcade))?.alsoAvailableAs).toEqual([
+  expect((await store.findProduct({ ...arcadeForMen, design: "dino" }))?.otherAudiences).toEqual([
+    { name: "Mujer", path: "/camisetas/dino/mujer" },
+  ]);
+  expect((await store.findProduct(arcadeForMen))?.otherAudiences).toEqual([]);
+});
+
+test("a Product links to the Design page of its other Published Garment Types", async () => {
+  await givenProducts(
+    { design: "Arcade", styles: [...regular] },
+    { design: "Arcade", garmentType: "pantalonetas", styles: [...regular] },
+    { design: "Arcade", garmentType: "pantalonetas", audience: "WOMEN", styles: [...regular] },
+    { design: "Dino", styles: [...regular] },
+    { design: "Dino", garmentType: "pantalonetas", status: "DRAFT", styles: [...regular] },
+  );
+
+  expect((await store.findProduct(arcadeForMen))?.alsoAvailableAs).toEqual([
     { garmentType: "Pantaloneta", path: "/pantalonetas/arcade" },
   ]);
-  expect((await store.findProduct({ ...arcade, design: "dino" }))?.alsoAvailableAs).toEqual([]);
+  expect((await store.findProduct({ ...arcadeForMen, design: "dino" }))?.alsoAvailableAs).toEqual([]);
 });

@@ -7,15 +7,19 @@ The online store of PARADOX, a Colombian clothing brand that sells original desi
 ### Catalog
 
 **Design**:
-The artwork and the idea behind it, such as "Arcade" or "Gato Cono". The same Design can be printed on garments of different Styles.
+The artwork and the idea behind it, such as "Arcade" or "Gato Cono". The same Design can become several Products, for different audiences and Garment Types. Its Design page shows all of them.
 _Avoid_: Print, artwork, theme
+
+**Audience**:
+Who a Product is cut for: men or women. The men's and women's versions of a Design can differ in color, Fits and price.
+_Avoid_: Gender, line
 
 **Garment Type**:
 The kind of clothing a Design is printed on, such as T-shirt or Shorts.
 _Avoid_: Category, product type
 
 **Product**:
-One Design on one Garment Type, such as the Arcade T-shirt, sold on a single page in one or more Styles. It is either Published or a Draft, which is only visible through a Preview Link.
+One Design on one Garment Type for one Audience, such as the Dino T-shirt for women ("Dino · Mujer"), sold on a single page in one or more Styles. It is either Published or a Draft, which is only visible through a Preview Link.
 _Avoid_: Item, article
 
 **Preview Link**:
@@ -23,7 +27,7 @@ A private address, with an expiration date chosen by an Admin, for seeing a Draf
 _Avoid_: Temporary URL, hidden page
 
 **Style**:
-The combination of audience and Fit in which a Product is offered, such as men's Oversize or women's Regular. Each Style has its own price and photos.
+A Fit in which a Product is offered, such as Dino · Hombre in Oversize. Each Style has its own price and photos.
 _Avoid_: Type, version, model
 
 **Fit**:

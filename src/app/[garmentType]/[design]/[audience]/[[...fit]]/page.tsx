@@ -10,25 +10,25 @@ import { InfoSection } from "./info-section";
 import { VariantPicker } from "./variant-picker";
 
 interface Props {
-  params: Promise<{ garmentType: string; design: string; style?: string[] }>;
+  params: Promise<{ garmentType: string; design: string; audience: string; fit?: string[] }>;
 }
 
 // The metadata and the page need the same Product; `cache` reads it once per visit.
-const findProductOnce = cache((garmentType: string, design: string, style?: string) =>
-  getStore().findProduct({ garmentType, design, style }),
+const findProductOnce = cache((garmentType: string, design: string, audience: string, fit?: string) =>
+  getStore().findProduct({ garmentType, design, audience, fit }),
 );
 
 async function loadProduct({ params }: Props) {
   await connection();
-  const { garmentType, design, style = [] } = await params;
-  if (style.length > 1) notFound();
+  const { garmentType, design, audience, fit = [] } = await params;
+  if (fit.length > 1) notFound();
 
-  return (await findProductOnce(garmentType, design, style[0])) ?? notFound();
+  return (await findProductOnce(garmentType, design, audience, fit[0])) ?? notFound();
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { design, concept, garmentType, style } = await loadProduct(props);
-  const title = `${garmentType} ${design}, ${style.name}`;
+  const { name, concept, garmentType, style } = await loadProduct(props);
+  const title = `${garmentType} ${name}, ${style.name}`;
 
   return {
     title,
@@ -48,7 +48,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage(props: Props) {
-  const { design, concept, garmentType, style, styles, alsoAvailableAs } = await loadProduct(props);
+  const { name, design, concept, garmentType, style, styles, otherAudiences, alsoAvailableAs } =
+    await loadProduct(props);
   const shipping = getStore().getShippingTerms();
 
   return (
@@ -78,7 +79,7 @@ export default async function ProductPage(props: Props) {
 
       <div className="max-w-prose lg:sticky lg:top-8 lg:self-start">
         <p className="text-charcoal font-mono text-sm">{garmentType}</p>
-        <h1 className="font-mono text-4xl font-bold sm:text-5xl">{design}</h1>
+        <h1 className="font-mono text-4xl font-bold sm:text-5xl">{name}</h1>
         <p className="mt-4 text-lg text-balance">{concept}</p>
         <p className="mt-6 font-mono text-2xl font-bold">{formatPrice(style.price)}</p>
 
@@ -100,6 +101,13 @@ export default async function ProductPage(props: Props) {
               </li>
             ))}
           </ul>
+          {otherAudiences.map((other) => (
+            <p key={other.path} className="mt-4 text-sm">
+              <Link href={other.path} className="hover:bg-accent inline-block py-2 underline">
+                También para {other.name.toLowerCase()} →
+              </Link>
+            </p>
+          ))}
         </nav>
 
         {/* The key starts a new choice when the Style changes, because its sizes are different. */}
